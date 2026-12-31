@@ -83,7 +83,20 @@ function ae2:bees()
   local out = {}
   for _, itemName in ipairs({ "Forestry:beePrincessGE", "Forestry:beeDroneGE", "Forestry:beeQueenGE" }) do
     for _, st in ipairs(self:items({ name = itemName })) do
-      if genome.isBee(st) then out[#out + 1] = st end
+      if genome.isBee(st) then
+        -- Database reads expose Forestry's individual data. Stocking uses slot 1.
+        if self.db and st.individual == nil and st.tag and self.db.get(2) == nil then
+          local filter = { name = st.name, damage = st.damage, tag = st.tag }
+          local ok, stored = self:timed("store bee", self.me.store, filter, self.db.address, 2, 1)
+          local read, entry = pcall(self.db.get, 2)
+          self.db.clear(2)
+          if ok and stored and read and entry and entry.name == st.name
+              and entry.damage == st.damage and entry.tag == st.tag then
+            st.individual = entry.individual
+          end
+        end
+        out[#out + 1] = st
+      end
     end
   end
   return out
