@@ -186,11 +186,17 @@ Bee House is enough. Put an Adapter next to it and cable the Adapter to the cont
 - Database Upgrade T1: 2
 - Robot (see the parts table above): 1
 - Charger + lever: 1
+- OC Power Distributor: 1 if the controller's OC network powers the Charger in a wireless cell
 - ME cable to both interfaces, OC cable from both Adapters to the controller
 
 #### Layout
 
 ![Cell layout](docs/cell-layout.svg)
+
+With T2 Wireless Network Cards, a parked robot can receive the same message over both the air and the
+Charger cable. If the controller's OC network powers the Charger, put a Power Distributor between the
+OC cable and the Charger. Connect them to different faces of the distributor so they share power while
+keeping their networks separate. Leave both Adapters connected directly to the controller's OC network.
 
 The robot parks at level 0 facing the housing and only ever moves straight up or down inside its column. Level +1
 gives it the output chest (front) and the main ME Interface (up); level -1 gives it the foundation position
