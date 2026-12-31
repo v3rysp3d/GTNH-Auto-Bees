@@ -179,9 +179,16 @@ function ae2:library()
       local fert = genome.fertility(st)
       if fert and fert > (b.fertility or 0) then b.fertility = fert end
       if not genome.isPureAny(st) then b.hybrids = b.hybrids + n
-      elseif kind == "drone" then b.drones = b.drones + n
+      elseif kind == "drone" then
+        b.drones = b.drones + n
+        -- Either allele can be passed on by a donor.
+        local a, i = genome.fertilityPair(st)
+        b.droneFertility = math.max(b.droneFertility or 0, a or 0, i or 0)
       elseif kind == "princess" then
         b.princesses = b.princesses + n
+        -- An improved princess needs both alleles on the same bee.
+        local a, i = genome.fertilityPair(st)
+        if a and i then b.princessFertility = math.max(b.princessFertility or 0, math.min(a, i)) end
         if genome.isPristine(st) then b.pristinePrincesses = b.pristinePrincesses + n end
       elseif kind == "queen" then b.queens = b.queens + n end
     end

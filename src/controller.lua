@@ -295,8 +295,9 @@ function controller:new(cfg, logger)
   function obj:bestDonor(targetUid, want)
     local bestUid, bestDrones = nil, 0
     for uid, b in pairs(self.library) do
-      if uid ~= targetUid and not uid:match("^name:") and (b.fertility or 0) >= want and b.drones > bestDrones then
-        bestUid, bestDrones = uid, b.drones
+      if not uid:match("^name:") and (b.droneFertility or 0) >= want and b.drones > 0 then
+        if uid == targetUid then return uid, b.drones end
+        if b.drones > bestDrones then bestUid, bestDrones = uid, b.drones end
       end
     end
     return bestUid, bestDrones
@@ -1388,7 +1389,8 @@ function controller:new(cfg, logger)
       local e, errI = self.cat:resolve(w[2])
       if not e then return "error: " .. tostring(errI) end
       local want = tonumber(cmd.opts.want) or 2
-      local have = self:fertilityOf(e.uid)
+      local line = self.library[e.uid]
+      local have = line and line.princessFertility
       if have and have >= want then
         return string.format("%s is already at fertility %d", self:label(e.uid), have)
       end
@@ -1407,6 +1409,9 @@ function controller:new(cfg, logger)
       self:notify("%s queued: lift %s to fertility %d using %s (%d drones)",
         req.id, self:label(e.uid), want, self:label(donor), donorDrones)
       self:dispatch()
+      if donor == e.uid then
+        return string.format("queued %s as %s: improve fertility using its own drones", self:label(e.uid), req.id)
+      end
       return string.format("queued %s as %s: cross %s in, then breed %s back to pure keeping the better allele",
         self:label(e.uid), req.id, self:label(donor), self:label(e.uid))
     elseif verb == "routes" then
