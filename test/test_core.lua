@@ -136,6 +136,28 @@ T.run("util.parseKeep", function()
   T.eq(util.parseKeep(nil), nil, "as is nothing at all")
 end)
 
+T.run("AE2 bee genetics", function()
+  local name = "Forestry:beeDroneGE"
+  local me, db, entry = {}, { address = "db" }, nil
+  function me.getItemsInNetwork(filter)
+    if filter.name ~= name then return {} end
+    return { { name = name, label = "Common Drone", tag = "a", size = 4 },
+             { name = name, label = "Common Drone", tag = "b", size = 1 } }
+  end
+  function me.store(filter, address, slot)
+    assert(address == db.address and slot == 2 and not entry)
+    entry = { name = name, tag = filter.tag, size = 1, individual = { isAnalyzed = filter.tag == "b" } }
+    return true
+  end
+  function db.get(slot) assert(slot == 2); return entry end
+  function db.clear(slot) assert(slot == 2); entry = nil end
+  local bees = require("src.ae2").new(me, db):bees()
+  T.eq(bees[1].size, 4, "ME quantity preserved")
+  T.eq(bees[1].individual.isAnalyzed, false, "unknown genome")
+  T.eq(genome.analyzed(bees[2]), true, "same label, different tag")
+  T.eq(entry, nil, "scratch slot cleared")
+end)
+
 T.run("genome", function()
   local drone = { name = "Forestry:beeDroneGE", label = "Common Drone", size = 2, individual = {
     type = "bee", isAnalyzed = true, isNatural = true,

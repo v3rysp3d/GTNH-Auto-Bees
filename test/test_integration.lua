@@ -419,7 +419,22 @@ T.run("integration: improve queues an uplift with a donor from the library", fun
   local out = ctl:command("improve Cultivated want 3", "test")
   T.ok(out:find("no species in the library has fertility 3", 1, true), "no donor at 3: " .. out)
 
-  ctl.library[U("Cultivated")].fertility = 1
+  local uid = U("Cultivated")
+  local original = ctl.library[uid]
+  local scan = require("src.ae2").new({})
+  local princess = sim.mkBee("princess", "Cultivated", "Cultivated", true, 1, 1)
+  local drone = sim.mkBee("drone", "Cultivated", "Cultivated", true, 2, 2)
+  function scan:bees() return { princess, drone } end
+  ctl.library[uid] = scan:library()[uid]
+  local same = ctl:command("improve Cultivated", "test")
+  T.ok(same:find("queued", 1, true), "a fertile drone does not mask the princess: " .. same)
+  local own = ctl.S.requests[#ctl.S.requests]
+  T.eq(ctl.S.jobs[own.jobs[1]].donor, uid, "prefer the target's own drones")
+  ctl:command("cancel " .. own.id, "test")
+
+  princess = sim.mkBee("princess", "Cultivated", "Cultivated", true, 2, 1)
+  drone = sim.mkBee("drone", "Cultivated", "Cultivated", true, 1, 1)
+  ctl.library[uid] = scan:library()[uid]
   local queued = ctl:command("improve Cultivated", "test")
   T.ok(queued:find("queued", 1, true), "uplift queued: " .. queued)
   local req = ctl.S.requests[#ctl.S.requests]
@@ -429,8 +444,10 @@ T.run("integration: improve queues an uplift with a donor from the library", fun
   T.ok(job.donor and job.donor ~= job.target, "with a donor that is another species: " .. tostring(job.donor))
   T.eq(job.wantFertility, 2, "aiming at fertility 2")
   ctl:command("cancel " .. req.id, "test")
-  ctl.library[U("Cultivated")].fertility = 2
+  princess = sim.mkBee("princess", "Cultivated", "Cultivated", true, 2, 2)
+  ctl.library[uid] = scan:library()[uid]
   T.ok(ctl:command("improve Cultivated", "test"):find("already at fertility 2", 1, true), "a good line is left alone")
+  ctl.library[uid] = original
   env.side = "robot"
 end)
 
