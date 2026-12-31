@@ -31,12 +31,9 @@ function ae2.new(me, db)
                         slotOffset = ae2.DEFAULT_SLOT_OFFSET }, ae2)
 end
 
---- setInterfaceConfiguration numbers its slots from zero on the GTNH AE2
---- build, while every inventory read (getStackInSlot, suckFromSlot) numbers
---- them from one. Stocking "slot 1" therefore delivers into the slot the
---- robot knows as 2. Everything here speaks the robot's numbering and this
---- offset is added when talking to the interface; `pair` measures it.
-ae2.DEFAULT_SLOT_OFFSET = -1
+--- GTNH 2.9.x exposes one-based Lua slots for both configuration and reads.
+--- Pairing measures any correction needed on other builds.
+ae2.DEFAULT_SLOT_OFFSET = 0
 
 function ae2:configIndex(slot)
   return slot + (self.slotOffset or ae2.DEFAULT_SLOT_OFFSET)
