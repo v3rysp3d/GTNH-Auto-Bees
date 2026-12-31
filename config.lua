@@ -74,10 +74,9 @@ local config = {
     foundationCostBase = 2,    -- planner: extra cost per foundation block
     libraryScanInterval = 900, -- seconds between ME library scans (each scan reads every bee in the network)
 
-    -- ME Interface configuration slots are numbered from zero on GTNH while
-    -- inventory reads are numbered from one, so a stocked item lands one slot
-    -- further along. `pair` measures this and saves it; -1 is the GTNH value.
-    interfaceSlotOffset = -1,
+    -- GTNH 2.9.x uses one-based Lua slots on both sides. `pair` measures
+    -- and saves the correction if an installation differs.
+    interfaceSlotOffset = 0,
 
     effectBlacklist = {},      -- species names never bred at home, e.g. { ["Radioactive"] = true }
 
